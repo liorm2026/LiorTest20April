@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: insecure-test-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: insecure
+  template:
+    metadata:
+      labels:
+        app: insecure
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:latest # VULNERABILITY: Use of 'latest' tag
+        ports:
+        - containerPort: 80
+        securityContext:
+          privileged: true # VULNERABILITY: Privileged mode (huge red flag)
+          runAsUser: 0     # VULNERABILITY: Running as Root
+        resources:         # VULNERABILITY: Missing resource limits (DoS risk)
+          requests:
+            memory: "64Mi"
+            cpu: "250m"
